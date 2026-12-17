@@ -30,10 +30,14 @@ class ProductState extends ChangeNotifier {
     notifyListeners();
 
     try {
-      products = await repository.getProducts();
-      categories = await repository.getCategories();
+      final loadedProducts = await repository.getProducts();
+      final loadedCategories = ['Все', ...await repository.getCategories()];
 
-      categories.insert(0, 'Все');
+      products = loadedProducts;
+      categories = loadedCategories;
+      if (!categories.contains(selectedCategory)) {
+        selectedCategory = 'Все';
+      }
     } catch (e) {
       error = e.toString().replaceFirst('Exception: ', '');
     }
