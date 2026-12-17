@@ -144,26 +144,15 @@ class _ProductListScreenState extends State<ProductListScreen> {
           const Text('Сортировка:'),
           const SizedBox(width: 12),
           Expanded(
-            child: DropdownButton<String>(
+            child: DropdownButton<ProductSort>(
               isExpanded: true,
               value: state.selectedSort,
-              items: const [
-                DropdownMenuItem(
-                  value: 'По названию',
-                  child: Text('По названию'),
-                ),
-                DropdownMenuItem(
-                  value: 'Сначала дешевле',
-                  child: Text('Сначала дешевле'),
-                ),
-                DropdownMenuItem(
-                  value: 'Сначала дороже',
-                  child: Text('Сначала дороже'),
-                ),
-                DropdownMenuItem(
-                  value: 'По рейтингу',
-                  child: Text('По рейтингу'),
-                ),
+              items: [
+                for (final mode in ProductSort.values)
+                  DropdownMenuItem(
+                    value: mode,
+                    child: Text(mode.label),
+                  ),
               ],
               onChanged: (value) {
                 if (value != null) {

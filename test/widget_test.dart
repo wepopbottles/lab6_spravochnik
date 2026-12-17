@@ -1,30 +1,69 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:lab6_spravochnik/main.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:lab6_products/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  const products = [
+    {'id': 1, 'title': 'Молоко', 'price': 10, 'rating': 4.5, 'stock': 1},
+    {'id': 2, 'title': 'Яблоко', 'price': 20, 'rating': 4.9, 'stock': 1},
+    {'id': 3, 'title': 'Банан', 'price': 30, 'rating': 4.2, 'stock': 1},
+  ];
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  const orders = {
+    'По названию': ['Банан', 'Молоко', 'Яблоко'],
+    'Сначала дешевле': ['Молоко', 'Яблоко', 'Банан'],
+    'Сначала дороже': ['Банан', 'Яблоко', 'Молоко'],
+    'По рейтингу': ['Яблоко', 'Молоко', 'Банан'],
+  };
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  for (final entry in orders.entries) {
+    testWidgets('${entry.key} orders product cards correctly', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await tester.binding.setSurfaceSize(const Size(700, 1000));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
-  });
+      final client = MockClient((request) async {
+        final Object body = switch (request.url.path) {
+          '/products' => {'products': products},
+          '/products/category-list' => ['groceries'],
+          _ => throw StateError('Unexpected request: ${request.url}'),
+        };
+        return http.Response(
+          jsonEncode(body),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      });
+
+      await http.runWithClient(() async {
+        await tester.pumpWidget(const ProductApp());
+        await tester.pumpAndSettle();
+
+        final defaultSort = find.text('По названию');
+        expect(defaultSort, findsOneWidget);
+        await tester.tap(defaultSort);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(entry.key).last);
+        await tester.pumpAndSettle();
+
+        expect(find.text(entry.key), findsOneWidget);
+        final titles = products.map((product) => product['title']).toSet();
+        final cardTitles = find.descendant(
+          of: find.byType(Card),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is Text && titles.contains(widget.data),
+          ),
+        );
+        expect(
+          tester.widgetList<Text>(cardTitles).map((widget) => widget.data),
+          entry.value,
+        );
+      }, () => client);
+    });
+  }
 }
