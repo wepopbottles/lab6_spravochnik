@@ -43,6 +43,49 @@ classDiagram
 
 [Исходники диаграммы](https://github.com/wepopbottles/lab6_spravochnik/tree/56846007cbaf0f7e6ac2e60699dab9cac9a76084/lib)
 
+### Стало
+
+Диаграмма показывает девять классов приложения, перечисление `ProductSort` и общую функцию форматирования цены из `lib/` на коммите `c54ed4a` ветки `final/refactored`.
+
+```mermaid
+classDiagram
+    direction TB
+    class ProductApp
+    class ProductListScreen
+    class ProductListScreenState["_ProductListScreenState"]
+    class ProductDetailScreen
+    class ProductState
+    class ProductRepository
+    class ProductApiClient
+    class Product
+    class FavoritesStorage
+    class ProductSort {
+        <<enumeration>>
+    }
+    class PriceFormat["price_format.dart"] {
+        +formatPrice()
+    }
+
+    ProductApp ..> ProductListScreen
+    ProductListScreen ..> ProductListScreenState
+    ProductListScreenState *-- ProductState
+    ProductListScreenState ..> ProductDetailScreen
+    ProductDetailScreen --> ProductState
+    ProductDetailScreen --> Product
+    ProductListScreenState ..> PriceFormat
+    ProductDetailScreen ..> PriceFormat
+    ProductState --> Product
+    ProductState --> ProductSort
+    ProductState *-- FavoritesStorage
+    ProductState --> ProductRepository
+    ProductRepository --> ProductApiClient
+    ProductRepository ..> Product
+```
+
+`ProductState` хранит списки каталога и избранного с доступом для чтения, использует `ProductSort` и делегирует запись избранного в `FavoritesStorage`. Оба экрана форматируют цену через `formatPrice()`. Экран подробностей собирает изображение, сведения и кнопку избранного в отдельных методах.
+
+[Исходники итоговой системы](https://github.com/wepopbottles/lab6_spravochnik/tree/c54ed4a1f37df6d0ddb6842c971728283b4f3f12/lib)
+
 ## Запахи кода в исходной версии
 
 Каждая строка соответствует одному будущему Issue. Проявления одного запаха можно разобрать в отдельных блоках внутри Issue.
