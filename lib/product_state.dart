@@ -1,3 +1,4 @@
+import 'dart:collection';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,10 +22,14 @@ class ProductState extends ChangeNotifier {
 
   ProductState(this.repository);
 
-  List<Product> products = [];
-  List<String> categories = [];
+  List<Product> _products = [];
+  List<String> _categories = [];
 
-  List<int> favorites = [];
+  List<int> _favorites = [];
+
+  List<Product> get products => UnmodifiableListView(_products);
+  List<String> get categories => UnmodifiableListView(_categories);
+  List<int> get favorites => UnmodifiableListView(_favorites);
 
   bool isLoading = false;
   String? error;
@@ -41,8 +46,8 @@ class ProductState extends ChangeNotifier {
     notifyListeners();
 
     try {
-      products = await repository.getProducts();
-      categories = await repository.getCategories();
+      _products = List.of(await repository.getProducts());
+      _categories = List.of(await repository.getCategories());
     } catch (e) {
       error = e.toString().replaceFirst('Exception: ', '');
     }
@@ -54,7 +59,7 @@ class ProductState extends ChangeNotifier {
   Future<void> loadFavorites() async {
     final prefs = await SharedPreferences.getInstance();
 
-    favorites = (prefs.getStringList('favorites') ?? [])
+    _favorites = (prefs.getStringList('favorites') ?? [])
         .map((id) => int.parse(id))
         .toList();
 
@@ -62,24 +67,24 @@ class ProductState extends ChangeNotifier {
   }
 
   Future<void> toggleFavorite(int productId) async {
-    if (favorites.contains(productId)) {
-      favorites.remove(productId);
+    if (_favorites.contains(productId)) {
+      _favorites.remove(productId);
     } else {
-      favorites.add(productId);
+      _favorites.add(productId);
     }
 
     final prefs = await SharedPreferences.getInstance();
 
     await prefs.setStringList(
       'favorites',
-      favorites.map((id) => id.toString()).toList(),
+      _favorites.map((id) => id.toString()).toList(),
     );
 
     notifyListeners();
   }
 
   bool isFavorite(int productId) {
-    return favorites.contains(productId);
+    return _favorites.contains(productId);
   }
 
   void changeSearch(String value) {
@@ -103,7 +108,7 @@ class ProductState extends ChangeNotifier {
   }
 
   List<Product> get filteredProducts {
-    List<Product> result = products.where((product) {
+    List<Product> result = _products.where((product) {
       final text = searchText.toLowerCase();
 
       final matchesSearch =
@@ -116,7 +121,7 @@ class ProductState extends ChangeNotifier {
           product.category == selectedCategory;
 
       final matchesFavorite =
-          !favoritesOnly || favorites.contains(product.id);
+          !favoritesOnly || _favorites.contains(product.id);
 
       return matchesSearch && matchesCategory && matchesFavorite;
     }).toList();
