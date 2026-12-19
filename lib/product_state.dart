@@ -5,6 +5,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'product.dart';
 import 'product_repository.dart';
 
+enum ProductSort {
+  byName('По названию'),
+  priceAscending('Сначала дешевле'),
+  priceDescending('Сначала дороже'),
+  byRating('По рейтингу');
+
+  const ProductSort(this.label);
+
+  final String label;
+}
+
 class ProductState extends ChangeNotifier {
   final ProductRepository repository;
 
@@ -19,8 +30,8 @@ class ProductState extends ChangeNotifier {
   String? error;
 
   String searchText = '';
-  String selectedCategory = 'Все';
-  String selectedSort = 'По названию';
+  String? selectedCategory;
+  ProductSort selectedSort = ProductSort.byName;
 
   bool favoritesOnly = false;
 
@@ -32,8 +43,6 @@ class ProductState extends ChangeNotifier {
     try {
       products = await repository.getProducts();
       categories = await repository.getCategories();
-
-      categories.insert(0, 'Все');
     } catch (e) {
       error = e.toString().replaceFirst('Exception: ', '');
     }
@@ -78,12 +87,12 @@ class ProductState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void changeCategory(String category) {
+  void changeCategory(String? category) {
     selectedCategory = category;
     notifyListeners();
   }
 
-  void changeSort(String sort) {
+  void changeSort(ProductSort sort) {
     selectedSort = sort;
     notifyListeners();
   }
@@ -103,7 +112,7 @@ class ProductState extends ChangeNotifier {
           product.brand.toLowerCase().contains(text);
 
       final matchesCategory =
-          selectedCategory == 'Все' ||
+          selectedCategory == null ||
           product.category == selectedCategory;
 
       final matchesFavorite =
@@ -112,15 +121,12 @@ class ProductState extends ChangeNotifier {
       return matchesSearch && matchesCategory && matchesFavorite;
     }).toList();
 
-    if (selectedSort == 'По названию') {
-      result.sort((a, b) => a.title.compareTo(b.title));
-    } else if (selectedSort == 'Сначала дешевле') {
-      result.sort((a, b) => a.price.compareTo(b.price));
-    } else if (selectedSort == 'Сначала дороже') {
-      result.sort((a, b) => b.price.compareTo(a.price));
-    } else if (selectedSort == 'По рейтингу') {
-      result.sort((a, b) => b.rating.compareTo(a.rating));
-    }
+    result.sort(switch (selectedSort) {
+      ProductSort.byName => (a, b) => a.title.compareTo(b.title),
+      ProductSort.priceAscending => (a, b) => a.price.compareTo(b.price),
+      ProductSort.priceDescending => (a, b) => b.price.compareTo(a.price),
+      ProductSort.byRating => (a, b) => b.rating.compareTo(a.rating),
+    });
 
     return result;
   }
