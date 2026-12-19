@@ -45,7 +45,7 @@ classDiagram
 
 ### Стало
 
-Диаграмма показывает девять классов приложения, перечисление `ProductSort` и общую функцию форматирования цены из `lib/` на коммите `c54ed4a` ветки `final/refactored`.
+Диаграмма показывает девять классов приложения, перечисление `ProductSort` и общую функцию форматирования цены из `lib/` на коммите `21350c8` ветки `final/refactored`.
 
 ```mermaid
 classDiagram
@@ -54,7 +54,9 @@ classDiagram
     class ProductListScreen
     class ProductListScreenState["_ProductListScreenState"]
     class ProductDetailScreen
-    class ProductState
+    class ProductState {
+        +loadData()
+    }
     class ProductRepository
     class ProductApiClient
     class Product
@@ -77,14 +79,14 @@ classDiagram
     ProductState --> Product
     ProductState --> ProductSort
     ProductState *-- FavoritesStorage
-    ProductState --> ProductRepository
+    ProductState --> ProductRepository : загружает товары и категории
     ProductRepository --> ProductApiClient
     ProductRepository ..> Product
 ```
 
-`ProductState` хранит списки каталога и избранного с доступом для чтения, использует `ProductSort` и делегирует запись избранного в `FavoritesStorage`. Оба экрана форматируют цену через `formatPrice()`. Экран подробностей собирает изображение, сведения и кнопку избранного в отдельных методах.
+`ProductState` хранит списки каталога и избранного с доступом для чтения, использует `ProductSort` и делегирует запись избранного в `FavoritesStorage`. `loadData()` заменяет оба списка каталога после успешной загрузки. При сбое прежний каталог сохраняется, а после успешного обновления фильтр сбрасывается, если выбранная категория исчезла. Оба экрана форматируют цену через `formatPrice()`. Экран подробностей собирает изображение, сведения и кнопку избранного в отдельных методах.
 
-[Исходники итоговой системы](https://github.com/wepopbottles/lab6_spravochnik/tree/c54ed4a1f37df6d0ddb6842c971728283b4f3f12/lib)
+[Исходники итоговой системы](https://github.com/wepopbottles/lab6_spravochnik/tree/21350c8375062d546256dad5e459df1656e5ba73/lib)
 
 ## Запахи кода в исходной версии
 
