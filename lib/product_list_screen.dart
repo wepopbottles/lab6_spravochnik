@@ -106,7 +106,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
       child: DropdownButtonFormField<String>(
-        value: state.selectedCategory,
+        initialValue: state.selectedCategory,
         isExpanded: true,
         decoration: InputDecoration(
           labelText: 'Категория',
@@ -118,20 +118,16 @@ class _ProductListScreenState extends State<ProductListScreen> {
           ),
         ),
         items: [
+          const DropdownMenuItem<String>(
+            child: Text('Все категории'),
+          ),
           for (final category in state.categories)
             DropdownMenuItem(
               value: category,
-              child: Text(
-                category == 'Все' ? 'Все категории' : category,
-                overflow: TextOverflow.ellipsis,
-              ),
+              child: Text(category, overflow: TextOverflow.ellipsis),
             ),
         ],
-        onChanged: (value) {
-          if (value != null) {
-            state.changeCategory(value);
-          }
-        },
+        onChanged: state.changeCategory,
       ),
     );
   }
@@ -144,26 +140,15 @@ class _ProductListScreenState extends State<ProductListScreen> {
           const Text('Сортировка:'),
           const SizedBox(width: 12),
           Expanded(
-            child: DropdownButton<String>(
+            child: DropdownButton<ProductSort>(
               isExpanded: true,
               value: state.selectedSort,
-              items: const [
-                DropdownMenuItem(
-                  value: 'По названию',
-                  child: Text('По названию'),
-                ),
-                DropdownMenuItem(
-                  value: 'Сначала дешевле',
-                  child: Text('Сначала дешевле'),
-                ),
-                DropdownMenuItem(
-                  value: 'Сначала дороже',
-                  child: Text('Сначала дороже'),
-                ),
-                DropdownMenuItem(
-                  value: 'По рейтингу',
-                  child: Text('По рейтингу'),
-                ),
+              items: [
+                for (final mode in ProductSort.values)
+                  DropdownMenuItem(
+                    value: mode,
+                    child: Text(mode.label),
+                  ),
               ],
               onChanged: (value) {
                 if (value != null) {
