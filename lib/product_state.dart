@@ -1,8 +1,8 @@
 import 'dart:collection';
 
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
+import 'favorites_storage.dart';
 import 'product.dart';
 import 'product_repository.dart';
 
@@ -19,6 +19,7 @@ enum ProductSort {
 
 class ProductState extends ChangeNotifier {
   final ProductRepository repository;
+  final _favoritesStorage = const FavoritesStorage();
 
   ProductState(this.repository);
 
@@ -57,12 +58,7 @@ class ProductState extends ChangeNotifier {
   }
 
   Future<void> loadFavorites() async {
-    final prefs = await SharedPreferences.getInstance();
-
-    _favorites = (prefs.getStringList('favorites') ?? [])
-        .map((id) => int.parse(id))
-        .toList();
-
+    _favorites = await _favoritesStorage.load();
     notifyListeners();
   }
 
@@ -73,12 +69,7 @@ class ProductState extends ChangeNotifier {
       _favorites.add(productId);
     }
 
-    final prefs = await SharedPreferences.getInstance();
-
-    await prefs.setStringList(
-      'favorites',
-      _favorites.map((id) => id.toString()).toList(),
-    );
+    await _favoritesStorage.save(_favorites);
 
     notifyListeners();
   }
