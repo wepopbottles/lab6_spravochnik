@@ -47,8 +47,14 @@ class ProductState extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _products = List.of(await repository.getProducts());
-      _categories = List.of(await repository.getCategories());
+      final loadedProducts = List.of(await repository.getProducts());
+      final loadedCategories = List.of(await repository.getCategories());
+
+      _products = loadedProducts;
+      _categories = loadedCategories;
+      if (!_categories.contains(selectedCategory)) {
+        selectedCategory = null;
+      }
     } catch (e) {
       error = e.toString().replaceFirst('Exception: ', '');
     }
