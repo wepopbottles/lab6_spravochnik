@@ -114,4 +114,21 @@ void main() {
       expect(find.text('Молоко'), findsOneWidget);
     }, () => client);
   });
+
+  testWidgets('list and details show the same price format', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.binding.setSurfaceSize(const Size(700, 1000));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await http.runWithClient(() async {
+      await tester.pumpWidget(const ProductApp());
+      await tester.pumpAndSettle();
+      expect(find.text(r'$10.00'), findsOneWidget);
+
+      await tester.tap(find.text('Молоко'));
+      await tester.pumpAndSettle();
+      expect(find.text('Информация о продукте'), findsOneWidget);
+      expect(find.text(r'$10.00'), findsOneWidget);
+    }, () => client);
+  });
 }

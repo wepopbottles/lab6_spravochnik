@@ -4,6 +4,7 @@ import 'product.dart';
 import 'product_api_client.dart';
 import 'product_repository.dart';
 import 'product_state.dart';
+import 'price_format.dart';
 import 'product_detail_screen.dart';
 
 class ProductListScreen extends StatefulWidget {
@@ -258,7 +259,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    '\$${product.price.toStringAsFixed(2)}',
+                    formatPrice(product.price),
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'product.dart';
 import 'product_state.dart';
+import 'price_format.dart';
 
 class ProductDetailScreen extends StatelessWidget {
   final Product product;
@@ -69,7 +70,7 @@ class ProductDetailScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        '\$${product.price.toStringAsFixed(2)}',
+                        formatPrice(product.price),
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
