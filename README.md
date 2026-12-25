@@ -45,7 +45,7 @@ classDiagram
 
 ### Стало
 
-Диаграмма показывает девять классов приложения, перечисление `ProductSort` и общую функцию форматирования цены из `lib/` на коммите `21350c8` ветки `final/refactored`.
+Диаграмма показывает девять классов приложения, перечисление `ProductSort` и модули отбора товаров и форматирования цены из `lib/` на коммите `139856d` ветки `final/refactored`.
 
 ```mermaid
 classDiagram
@@ -61,6 +61,9 @@ classDiagram
     class ProductApiClient
     class Product
     class FavoritesStorage
+    class ProductSelection["product_selection.dart"] {
+        +selectProducts()
+    }
     class ProductSort {
         <<enumeration>>
     }
@@ -78,15 +81,17 @@ classDiagram
     ProductDetailScreen ..> PriceFormat
     ProductState --> Product
     ProductState --> ProductSort
+    ProductState ..> ProductSelection : делегирует отбор
+    ProductSelection ..> ProductSort
     ProductState *-- FavoritesStorage
     ProductState --> ProductRepository : загружает товары и категории
     ProductRepository --> ProductApiClient
     ProductRepository ..> Product
 ```
 
-`ProductState` хранит списки каталога и избранного с доступом для чтения, использует `ProductSort` и делегирует запись избранного в `FavoritesStorage`. `loadData()` заменяет оба списка каталога после успешной загрузки. При сбое прежний каталог сохраняется, а после успешного обновления фильтр сбрасывается, если выбранная категория исчезла. Оба экрана форматируют цену через `formatPrice()`. Экран подробностей собирает изображение, сведения и кнопку избранного в отдельных методах.
+`ProductState` хранит списки каталога и избранного с доступом для чтения, использует `ProductSort` и делегирует запись избранного в `FavoritesStorage`. `loadData()` заменяет оба списка каталога после успешной загрузки. При сбое прежний каталог сохраняется, а после успешного обновления фильтр сбрасывается, если выбранная категория исчезла. `ProductState.filteredProducts` передаёт каталог и параметры в `selectProducts()`, которая фильтрует и сортирует отдельный список. Оба экрана форматируют цену через `formatPrice()`. Экран подробностей собирает изображение, сведения и кнопку избранного в отдельных методах.
 
-[Исходники итоговой системы](https://github.com/wepopbottles/lab6_spravochnik/tree/21350c8375062d546256dad5e459df1656e5ba73/lib)
+[Исходники итоговой системы](https://github.com/wepopbottles/lab6_spravochnik/tree/139856d855305942c270c97f238eb1b0f2452e5c/lib)
 
 ## Запахи кода в исходной версии
 
