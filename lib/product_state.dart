@@ -6,16 +6,9 @@ import 'favorites_storage.dart';
 import 'product.dart';
 import 'product_repository.dart';
 
-enum ProductSort {
-  byName('По названию'),
-  priceAscending('Сначала дешевле'),
-  priceDescending('Сначала дороже'),
-  byRating('По рейтингу');
+import 'product_selection.dart';
 
-  const ProductSort(this.label);
-
-  final String label;
-}
+export 'product_selection.dart' show ProductSort;
 
 class ProductState extends ChangeNotifier {
   final ProductRepository repository;
@@ -104,32 +97,12 @@ class ProductState extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<Product> get filteredProducts {
-    List<Product> result = _products.where((product) {
-      final text = searchText.toLowerCase();
-
-      final matchesSearch =
-          product.title.toLowerCase().contains(text) ||
-          product.description.toLowerCase().contains(text) ||
-          product.brand.toLowerCase().contains(text);
-
-      final matchesCategory =
-          selectedCategory == null ||
-          product.category == selectedCategory;
-
-      final matchesFavorite =
-          !favoritesOnly || _favorites.contains(product.id);
-
-      return matchesSearch && matchesCategory && matchesFavorite;
-    }).toList();
-
-    result.sort(switch (selectedSort) {
-      ProductSort.byName => (a, b) => a.title.compareTo(b.title),
-      ProductSort.priceAscending => (a, b) => a.price.compareTo(b.price),
-      ProductSort.priceDescending => (a, b) => b.price.compareTo(a.price),
-      ProductSort.byRating => (a, b) => b.rating.compareTo(a.rating),
-    });
-
-    return result;
-  }
+  List<Product> get filteredProducts => selectProducts(
+    _products,
+    searchText: searchText,
+    category: selectedCategory,
+    favoritesOnly: favoritesOnly,
+    favoriteIds: _favorites,
+    sort: selectedSort,
+  );
 }
