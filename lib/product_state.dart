@@ -2,6 +2,7 @@ import 'dart:collection';
 
 import 'package:flutter/material.dart';
 
+import 'catalog_loading.dart';
 import 'favorites_storage.dart';
 import 'product.dart';
 import 'product_repository.dart';
@@ -40,11 +41,9 @@ class ProductState extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final loadedProducts = List.of(await repository.getProducts());
-      final loadedCategories = List.of(await repository.getCategories());
-
-      _products = loadedProducts;
-      _categories = loadedCategories;
+      final catalog = await loadCatalog(repository);
+      _products = catalog.products;
+      _categories = catalog.categories;
       if (!_categories.contains(selectedCategory)) {
         selectedCategory = null;
       }
