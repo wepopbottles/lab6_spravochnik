@@ -45,7 +45,7 @@ classDiagram
 
 ### Стало
 
-Диаграмма показывает девять классов приложения, перечисление `ProductSort` и модули отбора товаров и форматирования цены из `lib/` на коммите `139856d` ветки `final/refactored`.
+Диаграмма показывает девять классов приложения, перечисление `ProductSort` и модули загрузки каталога, отбора товаров и форматирования цены из `lib/` на коммите `795726c` ветки `final/refactored`.
 
 ```mermaid
 classDiagram
@@ -56,6 +56,9 @@ classDiagram
     class ProductDetailScreen
     class ProductState {
         +loadData()
+    }
+    class CatalogLoading["catalog_loading.dart"] {
+        +loadCatalog()
     }
     class ProductRepository
     class ProductApiClient
@@ -84,14 +87,15 @@ classDiagram
     ProductState ..> ProductSelection : делегирует отбор
     ProductSelection ..> ProductSort
     ProductState *-- FavoritesStorage
-    ProductState --> ProductRepository : загружает товары и категории
+    ProductState ..> CatalogLoading : делегирует загрузку
+    CatalogLoading ..> ProductRepository : товары и категории
     ProductRepository --> ProductApiClient
     ProductRepository ..> Product
 ```
 
-`ProductState` хранит списки каталога и избранного с доступом для чтения, использует `ProductSort` и делегирует запись избранного в `FavoritesStorage`. `loadData()` заменяет оба списка каталога после успешной загрузки. При сбое прежний каталог сохраняется, а после успешного обновления фильтр сбрасывается, если выбранная категория исчезла. `ProductState.filteredProducts` передаёт каталог и параметры в `selectProducts()`, которая фильтрует и сортирует отдельный список. Оба экрана форматируют цену через `formatPrice()`. Экран подробностей собирает изображение, сведения и кнопку избранного в отдельных методах.
+`ProductState` хранит списки каталога и избранного с доступом для чтения, использует `ProductSort` и делегирует запись избранного в `FavoritesStorage`. `ProductState.loadData()` вызывает `loadCatalog()` из `catalog_loading.dart`. Функция последовательно запрашивает товары и категории через `ProductRepository` и возвращает оба списка вместе. `ProductState` публикует их только после успешной загрузки. При сбое прежний каталог сохраняется, а после успешного обновления фильтр сбрасывается, если выбранная категория исчезла. `ProductState.filteredProducts` передаёт каталог и параметры в `selectProducts()`, которая фильтрует и сортирует отдельный список. Оба экрана форматируют цену через `formatPrice()`. Экран подробностей собирает изображение, сведения и кнопку избранного в отдельных методах.
 
-[Исходники итоговой системы](https://github.com/wepopbottles/lab6_spravochnik/tree/139856d855305942c270c97f238eb1b0f2452e5c/lib)
+[Исходники итоговой системы](https://github.com/wepopbottles/lab6_spravochnik/tree/795726ccd78b9d9a6a7ebcbdf547542c9df8c98c/lib)
 
 ## Запахи кода в исходной версии
 
